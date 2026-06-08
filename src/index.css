@@ -1,0 +1,135 @@
+/* ── Seis Pimientas · Design System v2 ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --red:          #A01E14;
+  --red-deep:     #7A1410;
+  --red-light:    #C0392B;
+  --red-muted:    rgba(160, 30, 20, 0.07);
+  --red-border:   rgba(160, 30, 20, 0.18);
+  --cream:        #F8F3EC;
+  --cream-dark:   #EDE6DA;
+  --cream-mid:    #F2EBE0;
+  --white:        #FDFAF6;
+  --text-dark:    #2C1810;
+  --text-mid:     #6B4035;
+  --text-light:   #9C7060;
+  --text-muted:   #B89888;
+  --green:        #4A7A3F;
+  --green-bg:     #EBF4E9;
+  --green-border: #C5E0C0;
+  --amber:        #9B5F18;
+  --amber-bg:     #FBF0E0;
+  --blue:         #1A5FA0;
+  --blue-bg:      #E6F1FB;
+  --purple:       #534AB7;
+  --purple-bg:    #EEEDFE;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body:    'DM Sans', system-ui, sans-serif;
+  --shadow-sm:    0 1px 3px rgba(44,24,16,0.06);
+  --shadow:       0 2px 12px rgba(44,24,16,0.07);
+  --shadow-lg:    0 8px 30px rgba(44,24,16,0.1);
+  --shadow-xl:    0 16px 48px rgba(44,24,16,0.15);
+  --radius:       10px;
+  --radius-lg:    16px;
+  --radius-sm:    6px;
+}
+
+html { scroll-behavior: smooth; }
+
+html, body, #root {
+  height: 100%;
+  font-family: var(--font-body);
+  background: var(--cream);
+  color: var(--text-dark);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a { color: var(--red); text-decoration: none; transition: opacity 0.2s; }
+a:hover { opacity: 0.8; }
+
+img { max-width: 100%; height: auto; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 3px; }
+
+.font-display { font-family: var(--font-display); }
+
+/* ── Botones ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 40px; padding: 0 20px; border-radius: var(--radius);
+  font-family: var(--font-body); font-size: 13px; font-weight: 500;
+  cursor: pointer; border: none; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap; text-decoration: none; letter-spacing: 0.01em;
+}
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+.btn-primary {
+  background: var(--red); color: white;
+  box-shadow: 0 2px 8px rgba(160,30,20,0.25);
+}
+.btn-primary:hover:not(:disabled) { background: var(--red-light); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(160,30,20,0.3); }
+.btn-secondary {
+  background: var(--white); color: var(--text-mid);
+  border: 1px solid var(--cream-dark);
+}
+.btn-secondary:hover:not(:disabled) { background: var(--cream-mid); border-color: var(--text-muted); }
+.btn-sm { height: 34px; padding: 0 14px; font-size: 12px; }
+.btn-lg { height: 48px; padding: 0 28px; font-size: 14px; }
+
+/* ── Badges ── */
+.badge {
+  display: inline-flex; align-items: center;
+  font-size: 11px; font-weight: 500;
+  padding: 2px 10px; border-radius: 20px; white-space: nowrap;
+}
+.badge-ok     { background: var(--green-bg);  color: var(--green);  }
+.badge-gray   { background: var(--cream-dark);color: var(--text-light); }
+
+/* ── Cards ── */
+.card {
+  background: var(--white);
+  border: 1px solid var(--cream-dark);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.3s ease;
+}
+
+/* ── Inputs ── */
+.input {
+  width: 100%; height: 44px;
+  background: var(--white); border: 1.5px solid var(--cream-dark);
+  border-radius: 999px; padding: 0 16px;
+  font-family: var(--font-body); font-size: 13px; color: var(--text-dark);
+  outline: none; transition: all 0.2s ease;
+}
+.input:focus { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-muted); }
+.input::placeholder { color: var(--text-muted); }
+select.input { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23B89888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+
+/* ── Layout ── */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+/* ── Animaciones ── */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.fade-up { animation: fadeUp 0.4s ease both; }
+.fade-in { animation: fadeIn 0.3s ease both; }
+
+.spinner {
+  display: inline-block; border-radius: 50%;
+  border: 2px solid var(--cream-dark);
+  border-top-color: var(--red);
+  animation: spin 0.6s linear infinite;
+}
+
+main > .container { padding-top: 0; }
+
+@media (max-width: 768px) {
+  .container { padding: 0 16px; }
+}
