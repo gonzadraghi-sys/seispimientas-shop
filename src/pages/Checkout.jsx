@@ -13,6 +13,8 @@ export default function Checkout() {
   const { cliente } = useAuth();
   const [items, setItems] = useState([]);
   const [metodoPago, setMetodoPago] = useState('mercadopago');
+  const [nombre, setNombre] = useState('');
+  const [email, setEmail] = useState('');
   const [direccion, setDireccion] = useState('');
   const [ciudad, setCiudad] = useState('');
   const [provincia, setProvincia] = useState('');
@@ -22,16 +24,19 @@ export default function Checkout() {
   const [error, setError] = useState('');
   const [datosBancarios, setDatosBancarios] = useState(null);
 
+  const esInvitado = !cliente;
+
   useEffect(() => {
     try { setItems(JSON.parse(localStorage.getItem('shop_cart') || '[]')); }
     catch { setItems([]); }
-    // Cargar datos bancarios
     shopApi.datosBancarios.obtener().then(r => setDatosBancarios(r.data)).catch(() => {});
   }, []);
 
-  // Prellenar dirección del cliente
+  // Prellenar dirección del cliente logueado
   useEffect(() => {
     if (cliente) {
+      setNombre(cliente.nombre || '');
+      setEmail(cliente.email || '');
       if (cliente.direccion) setDireccion(cliente.direccion);
       if (cliente.ciudad) setCiudad(cliente.ciudad);
       if (cliente.provincia) setProvincia(cliente.provincia);
@@ -46,30 +51,49 @@ export default function Checkout() {
   const handleSubmit = async () => {
     if (items.length === 0) return;
     if (!direccion.trim()) { setError('La dirección de envío es requerida'); return; }
+    if (esInvitado) {
+      if (!nombre.trim()) { setError('El nombre es requerido'); return; }
+      if (!email.trim()) { setError('El email es requerido'); return; }
+    }
     setSaving(true); setError('');
 
     try {
-      const res = await shopApi.pedidos.crear({
-        items: items.map(i => ({ producto_id: i.id, cantidad: i.cantidad })),
-        metodo_pago: metodoPago,
-        direccion_envio: direccion,
-        ciudad_envio: ciudad,
-        provincia_envio: provincia,
-        notas,
-      });
+      let res;
+
+      if (esInvitado) {
+        // Guest checkout
+        res = await shopApi.pedidos.crearGuest({
+          items: items.map(i => ({ producto_id: i.id, cantidad: i.cantidad })),
+          metodo_pago: metodoPago,
+          nombre: nombre.trim(),
+          email: email.trim(),
+          direccion_envio: direccion,
+          ciudad_envio: ciudad,
+          provincia_envio: provincia,
+          codigo_postal_envio: codigoPostal,
+          notas,
+        });
+      } else {
+        // Usuario logueado
+        res = await shopApi.pedidos.crear({
+          items: items.map(i => ({ producto_id: i.id, cantidad: i.cantidad })),
+          metodo_pago: metodoPago,
+          direccion_envio: direccion,
+          ciudad_envio: ciudad,
+          provincia_envio: provincia,
+          codigo_postal_envio: codigoPostal,
+          notas,
+        });
+      }
 
       const pedido = res.data.pedido;
-
-      // Limpiar carrito
       localStorage.removeItem('shop_cart');
       window.dispatchEvent(new Event('storage'));
 
       if (metodoPago === 'mercadopago' && res.data.init_point) {
-        // Redirigir a Mercado Pago
         window.location.href = res.data.init_point;
       } else {
-        // Transferencia → mostrar confirmación
-        navigate(`/pedidos/${pedido.id}`, { state: { datosBancarios: res.data.datos_bancarios || datosBancarios } });
+        navigate(`/pedidos/${pedido.id}`, { state: { datosBancarios: res.data.datos_bancarios || datosBancarios, esInvitado } });
       }
     } catch (err) {
       setError(err.response?.data?.error || 'Error al procesar el pedido');
@@ -93,6 +117,20 @@ export default function Checkout() {
         Checkout
       </h1>
 
+      {esInvitado && (
+        <div style={{
+          padding: '10px 16px', borderRadius: 'var(--radius)', fontSize: 13, marginBottom: 16,
+          background: 'var(--blue-bg)', color: 'var(--blue)',
+          border: '1px solid var(--blue-border)',
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8,
+        }}>
+          <span>⚡ Comprando como invitado — no necesitás registro</span>
+          <Link to="/login?redirect=/checkout" style={{ color: 'var(--blue)', fontWeight: 600, fontSize: 12 }}>
+            ¿Ya tenés cuenta? Iniciá sesión
+          </Link>
+        </div>
+      )}
+
       {error && (
         <div style={{
           padding: '10px 16px', borderRadius: 'var(--radius)', fontSize: 13,
@@ -104,10 +142,27 @@ export default function Checkout() {
       <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
         {/* Formulario */}
         <div style={{ flex: 2, minWidth: 300 }}>
+          {/* Datos personales (guest) */}
+          {esInvitado && (
+            <div className="card" style={{ marginBottom: 16 }}>
+              <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 14 }}>Tus datos</h3>
+              <div className="field" style={{ marginBottom: 12 }}>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 500, marginBottom: 4, color: 'var(--text-mid)' }}>Nombre *</label>
+                <input className="input" placeholder="Tu nombre"
+                  value={nombre} onChange={e => setNombre(e.target.value)} />
+              </div>
+              <div className="field" style={{ marginBottom: 12 }}>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 500, marginBottom: 4, color: 'var(--text-mid)' }}>Email *</label>
+                <input className="input" type="email" placeholder="tu@email.com"
+                  value={email} onChange={e => setEmail(e.target.value)} />
+              </div>
+            </div>
+          )}
+
           <div className="card" style={{ marginBottom: 16 }}>
             <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 14 }}>Dirección de envío</h3>
             <div className="field" style={{ marginBottom: 12 }}>
-              <label style={{ display: 'block', fontSize: 12, fontWeight: 500, marginBottom: 4, color: 'var(--text-mid)' }}>Dirección</label>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 500, marginBottom: 4, color: 'var(--text-mid)' }}>Dirección *</label>
               <input className="input" placeholder="Calle y número"
                 value={direccion} onChange={e => setDireccion(e.target.value)} />
             </div>

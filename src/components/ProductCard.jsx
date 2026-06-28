@@ -5,6 +5,8 @@ import { getImagenUrl } from '../services/images';
 export default function ProductCard({ producto, onAgregar }) {
   const [imgOk, setImgOk] = useState(true);
   const imgUrl = getImagenUrl(producto);
+  const stock = parseFloat(producto.stock_disponible || 0);
+  const sinStock = stock <= 0;
 
   return (
     <div style={{
@@ -49,10 +51,27 @@ export default function ProductCard({ producto, onAgregar }) {
             fontSize: 14, fontWeight: 600, fontFamily: 'var(--font-display)',
             lineHeight: 1.3, marginBottom: 2, color: 'var(--text-dark)',
           }}>{producto.nombre}</h3>
-          <div style={{ fontSize: 11, color: 'var(--text-light)', marginBottom: 6 }}>
+          <div style={{ fontSize: 11, color: 'var(--text-light)', marginBottom: 2 }}>
             {producto.unidad_medida}
             {producto.cantidad_por_unidad && parseFloat(producto.cantidad_por_unidad) !== 1 && ` · x${producto.cantidad_por_unidad}`}
           </div>
+          {sinStock ? (
+            <span style={{
+              fontSize: 10, color: 'var(--red)', fontWeight: 500,
+              display: 'inline-flex', alignItems: 'center', gap: 3,
+            }}>
+              <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--red)', display: 'inline-block' }} />
+              Sin stock
+            </span>
+          ) : stock <= 10 ? (
+            <span style={{
+              fontSize: 10, color: 'var(--amber)', fontWeight: 500,
+              display: 'inline-flex', alignItems: 'center', gap: 3,
+            }}>
+              <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--amber)', display: 'inline-block' }} />
+              Stock bajo
+            </span>
+          ) : null}
         </div>
       </Link>
 
@@ -76,7 +95,7 @@ export default function ProductCard({ producto, onAgregar }) {
         ) : (
           <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>—</span>
         )}
-        {producto.tiene_precio && (
+        {producto.tiene_precio && !sinStock && (
           <button onClick={(e) => { e.preventDefault(); onAgregar(producto); }}
             style={{
               background: 'none', color: 'var(--text-mid)',

@@ -39,8 +39,21 @@ api.interceptors.response.use(
       try {
         const refreshToken = localStorage.getItem(KEYS.refresh);
         if (!refreshToken) throw new Error('Sin refresh token');
-        const res = await axios.post('/api/shop/auth/refresh', { refreshToken });
-        const { accessToken } = res.data;
+        let accessToken;
+        try {
+          const oauthRes = await axios.post('/oauth2/token', {
+            grant_type: 'refresh_token',
+            refresh_token: refreshToken,
+            client_id: 'seispimientas-shop',
+          });
+          accessToken = oauthRes.data.access_token;
+          if (oauthRes.data.refresh_token) {
+            localStorage.setItem(KEYS.refresh, oauthRes.data.refresh_token);
+          }
+        } catch (_) {
+          const legacyRes = await axios.post('/api/shop/auth/refresh', { refreshToken });
+          accessToken = legacyRes.data.accessToken;
+        }
         localStorage.setItem(KEYS.access, accessToken);
         api.defaults.headers.Authorization = `Bearer ${accessToken}`;
         processQueue(null, accessToken);
@@ -86,6 +99,7 @@ export const shopApi = {
   },
   pedidos: {
     crear:          (data) => api.post('/shop/pedidos', data),
+    crearGuest:     (data) => api.post('/shop/pedidos/guest', data),
     listar:         ()     => api.get('/shop/pedidos'),
     obtener:        (id)   => api.get(`/shop/pedidos/${id}`),
   },

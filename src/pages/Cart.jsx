@@ -48,7 +48,6 @@ export default function Cart() {
   };
 
   const irACheckout = () => {
-    if (!cliente) { navigate('/login?redirect=/checkout'); return; }
     navigate('/checkout');
   };
 

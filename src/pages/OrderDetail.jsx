@@ -62,6 +62,63 @@ export default function OrderDetail() {
         <span className={`badge ${est.cls}`} style={{ fontSize: 13 }}>{est.label}</span>
       </div>
 
+      {/* ── Timeline de estado ── */}
+      {pedido.estado !== 'cancelado' && (
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 0, marginBottom: 24,
+          background: 'var(--cream)', borderRadius: 'var(--radius)',
+          padding: '16px 20px', overflow: 'hidden',
+        }}>
+          {[
+            { key: 'pendiente_pago', label: 'Pendiente', icon: '📋' },
+            { key: 'confirmado',     label: 'Confirmado', icon: '✅' },
+            { key: 'en_preparacion', label: 'Preparando', icon: '👨‍🍳' },
+            { key: 'enviado',        label: 'Enviado', icon: '🚚' },
+            { key: 'entregado',      label: 'Entregado', icon: '📦' },
+          ].map((step, idx) => {
+            const estados = ['pendiente_pago', 'confirmado', 'en_preparacion', 'enviado', 'entregado'];
+            const currentIdx = estados.indexOf(pedido.estado);
+            const stepIdx = estados.indexOf(step.key);
+            const done = currentIdx >= stepIdx;
+            const active = currentIdx === stepIdx;
+            const pending = currentIdx < stepIdx;
+
+            return (
+              <div key={step.key} style={{
+                flex: 1, display: 'flex', flexDirection: 'column',
+                alignItems: 'center', position: 'relative', gap: 6,
+              }}>
+                {/* Conexión entre pasos */}
+                {idx < 4 && (
+                  <div style={{
+                    position: 'absolute', top: 14, left: '55%', right: '-55%',
+                    height: 2,
+                    background: done ? 'var(--green)' : 'var(--cream-dark)',
+                    zIndex: 0,
+                  }} />
+                )}
+                {/* Círculo */}
+                <div style={{
+                  width: 28, height: 28, borderRadius: '50%',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontSize: 12, fontWeight: 700, position: 'relative', zIndex: 1,
+                  background: done ? 'var(--green)' : active ? 'var(--red)' : 'var(--cream-dark)',
+                  color: done || active ? 'white' : 'var(--text-muted)',
+                  transition: 'all 0.3s ease',
+                }}>
+                  {done ? '✓' : stepIdx + 1}
+                </div>
+                <span style={{
+                  fontSize: 10, fontWeight: active ? 600 : 400,
+                  color: active ? 'var(--text-dark)' : pending ? 'var(--text-muted)' : 'var(--text-light)',
+                  textAlign: 'center', lineHeight: 1.2,
+                }}>{step.label}</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
         {/* Detalles del pedido */}
         <div style={{ flex: 2, minWidth: 300 }}>

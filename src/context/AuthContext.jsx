@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { shopApi } from '../services/api';
+import * as oauth from '../services/oauth';
 
 const AuthContext = createContext(null);
 const KEYS = { access: 'shop_accessToken', refresh: 'shop_refreshToken' };
@@ -21,7 +22,20 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = useCallback(async (email, password) => {
-    const res = await shopApi.auth.login({ email, password });
+    let res;
+
+    // Intentar OAuth 2.0 primero
+    try {
+      res = await oauth.login(email, password);
+    } catch (oauthErr) {
+      // Fallback a login legacy
+      try {
+        res = await shopApi.auth.login({ email, password });
+      } catch (legacyErr) {
+        throw legacyErr;
+      }
+    }
+
     const { cliente: c, accessToken, refreshToken } = res.data;
     localStorage.setItem(KEYS.access, accessToken);
     localStorage.setItem(KEYS.refresh, refreshToken);

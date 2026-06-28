@@ -1,15 +1,67 @@
 <!DOCTYPE html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Seis Pimientas · Tienda Online</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#8B1A1A" />
+  <meta name="description" content="Seis Pimientas · Pastas artesanales mendocinas" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>Seis Pimientas · Pastas Artesanales</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #FDFAF5;
+      min-height: 100vh;
+    }
+    #splash {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      min-height: 100vh; padding: 40px 24px;
+      background: #FDFAF5; text-align: center;
+    }
+    #splash .logo {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: #8B1A1A; display: flex;
+      align-items: center; justify-content: center;
+      margin-bottom: 20px; box-shadow: 0 4px 24px rgba(139,26,26,0.15);
+    }
+    #splash .logo span {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px; font-weight: 700;
+      color: #FDFAF6; letter-spacing: -1.5px;
+    }
+    #splash h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px; font-weight: 600;
+      color: #1A0F0A; letter-spacing: -0.5px;
+    }
+    #splash p {
+      color: #8A7060; font-size: 13px; margin-top: 6px;
+    }
+    #splash .loader {
+      width: 24px; height: 24px; margin: 28px auto 0;
+      border: 2px solid #EDE8E0;
+      border-top-color: #8B1A1A;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="root">
+    <div id="splash">
+      <div class="logo"><span>SP</span></div>
+      <h1>Seis Pimientas</h1>
+      <p>Pastas Artesanales</p>
+      <div class="loader"></div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
 </html>

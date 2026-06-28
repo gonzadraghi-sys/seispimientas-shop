@@ -13,6 +13,7 @@ import ForgotPassword from './pages/ForgotPassword';
 import Profile from './pages/Profile';
 import Orders from './pages/Orders';
 import OrderDetail from './pages/OrderDetail';
+import TestingQR from './pages/TestingQR';
 
 function AppLayout({ children }) {
   const { cliente } = useAuth();
@@ -90,13 +91,14 @@ export default function App() {
       <Route path="/" element={<AppLayout><Home /></AppLayout>} />
       <Route path="/producto/:id" element={<AppLayout><ProductDetail /></AppLayout>} />
       <Route path="/carrito" element={<AppLayout><Cart /></AppLayout>} />
-      <Route path="/checkout" element={<AppLayout><ProtectedRoute><Checkout /></ProtectedRoute></AppLayout>} />
+      <Route path="/checkout" element={<AppLayout><Checkout /></AppLayout>} />
       <Route path="/login" element={<AppLayout><Login /></AppLayout>} />
       <Route path="/olvide-password" element={<AppLayout><ForgotPassword /></AppLayout>} />
       <Route path="/registro" element={<AppLayout><Register /></AppLayout>} />
       <Route path="/perfil" element={<AppLayout><ProtectedRoute><Profile /></ProtectedRoute></AppLayout>} />
       <Route path="/pedidos" element={<AppLayout><ProtectedRoute><Orders /></ProtectedRoute></AppLayout>} />
       <Route path="/pedidos/:id" element={<AppLayout><ProtectedRoute><OrderDetail /></ProtectedRoute></AppLayout>} />
+      <Route path="/testing/qr" element={<AppLayout><TestingQR /></AppLayout>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
